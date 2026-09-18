@@ -28,32 +28,5 @@ echo "---------- SUCCES INSTALL 3x-ui ----------"
 echo " "
 echo "Issuing TLS certificate via acme.sh..."
 
-SERVER_IP=$(curl -s https://api.ipify.org)
-DOMAIN="$(echo "$SERVER_IP" | tr '.' '-').sslip.io"
-
-echo "Detected server IP: $SERVER_IP"
-echo "Using domain: $DOMAIN"
-
-curl https://get.acme.sh | sh -s email=admin@$DOMAIN
-
-CERT_DIR="/root/cert"
-mkdir -p "$CERT_DIR"
-
-~/.acme.sh/acme.sh --set-default-ca --server letsencrypt
-
-ufw allow 80/tcp
-
-~/.acme.sh/acme.sh --issue -d "$DOMAIN" --standalone --httpport 80
-
-~/.acme.sh/acme.sh --install-cert -d "$DOMAIN" \
-  --key-file "$CERT_DIR/private.key" \
-  --fullchain-file "$CERT_DIR/fullchain.pem" \
-  --reloadcmd "systemctl restart x-ui"
-
-echo "---------- SUCCES CERT ISSUE ----------"
-echo " "
-echo "Certificate installed to $CERT_DIR"
-echo "In the 3x-ui panel, set the inbound TLS certificate to:"
-echo "  Public Key:  $CERT_DIR/fullchain.pem"
-echo "  Private Key: $CERT_DIR/private.key"
-echo "And set SNI / domain to: $DOMAIN"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bash "$SCRIPT_DIR/issue_cert.sh"
