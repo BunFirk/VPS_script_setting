@@ -12,15 +12,16 @@ echo "Using domain: $DOMAIN"
 
 mkdir -p "$CERT_DIR"
 
-if ! command -v crontab >/dev/null 2>&1; then
-    echo "Installing cron (required by acme.sh for auto-renew)..."
-    apt update && apt install -y cron
-    systemctl enable --now cron
-fi
+apt update && apt install -y cron socat >/dev/null 2>&1 || true
+systemctl enable --now cron >/dev/null 2>&1 || true
 
 if [ ! -f "$HOME/.acme.sh/acme.sh" ]; then
     echo "Installing acme.sh..."
-    curl https://get.acme.sh | sh -s email=admin@$DOMAIN
+    TMP_DIR=$(mktemp -d)
+    curl -Ls https://github.com/acmesh-official/acme.sh/archive/master.tar.gz -o "$TMP_DIR/acme.tar.gz"
+    tar -xzf "$TMP_DIR/acme.tar.gz" -C "$TMP_DIR"
+    (cd "$TMP_DIR/acme.sh-master" && ./acme.sh --install --force --accountemail "admin@$DOMAIN")
+    rm -rf "$TMP_DIR"
 else
     echo "acme.sh already installed, skipping install."
 fi
