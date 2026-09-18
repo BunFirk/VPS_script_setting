@@ -12,6 +12,12 @@ echo "Using domain: $DOMAIN"
 
 mkdir -p "$CERT_DIR"
 
+if ! command -v crontab >/dev/null 2>&1; then
+    echo "Installing cron (required by acme.sh for auto-renew)..."
+    apt update && apt install -y cron
+    systemctl enable --now cron
+fi
+
 if [ ! -f "$HOME/.acme.sh/acme.sh" ]; then
     echo "Installing acme.sh..."
     curl https://get.acme.sh | sh -s email=admin@$DOMAIN
